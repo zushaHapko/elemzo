@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2026-12-06",
+  "bySport": {
+    "Labdarúgás (Foci)": [
+      { "homeTeam": "Ferencváros", "awayTeam": "Debrecen", "league": "NB I", "odd1": 1.68, "oddX": 3.75, "odd2": 4.90 },
+      { "homeTeam": "Paks", "awayTeam": "Újpest", "league": "NB I", "odd1": 2.15, "oddX": 3.40, "odd2": 3.25 },
+      { "homeTeam": "Real Madrid", "awayTeam": "Getafe", "league": "La Liga", "odd1": 1.32, "oddX": 5.20, "odd2": 9.50 },
+      { "homeTeam": "Arsenal", "awayTeam": "Fulham", "league": "Premier League", "odd1": 1.42, "oddX": 4.60, "odd2": 7.20 },
+      { "homeTeam": "Inter", "awayTeam": "Torino", "league": "Serie A", "odd1": 1.48, "oddX": 4.30, "odd2": 6.80 },
+      { "homeTeam": "Bayer Leverkusen", "awayTeam": "Augsburg", "league": "Bundesliga", "odd1": 1.36, "oddX": 5.00, "odd2": 8.40 },
+      { "homeTeam": "Brentford", "awayTeam": "Brighton", "league": "Premier League", "odd1": 2.65, "oddX": 3.45, "odd2": 2.55 }
+    ],
+    "Kosárlabda": [
+      { "homeTeam": "Falco", "awayTeam": "Szolnok", "league": "NB I/A", "odd1": 1.45, "oddX": null, "odd2": 2.65 },
+      { "homeTeam": "Alba Fehérvár", "awayTeam": "Körmend", "league": "NB I/A", "odd1": 1.52, "oddX": null, "odd2": 2.45 },
+      { "homeTeam": "Fenerbahce", "awayTeam": "Virtus Bologna", "league": "Euroliga", "odd1": 1.38, "oddX": null, "odd2": 2.95 },
+      { "homeTeam": "Real Madrid", "awayTeam": "Zalgiris", "league": "Euroliga", "odd1": 1.30, "oddX": null, "odd2": 3.40 },
+      { "homeTeam": "Olympiakosz", "awayTeam": "Baskonia", "league": "Euroliga", "odd1": 1.35, "oddX": null, "odd2": 3.10 }
+    ],
+    "Tenisz": [
+      { "homeTeam": "Jannik Sinner", "awayTeam": "Taylor Fritz", "league": "ATP", "odd1": 1.35, "oddX": null, "odd2": 3.15 },
+      { "homeTeam": "Carlos Alcaraz", "awayTeam": "Casper Ruud", "league": "ATP", "odd1": 1.28, "oddX": null, "odd2": 3.60 },
+      { "homeTeam": "Alexander Zverev", "awayTeam": "Alex de Minaur", "league": "ATP", "odd1": 1.55, "oddX": null, "odd2": 2.40 }
+    ]
+  }
+}
