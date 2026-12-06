@@ -1,0 +1,57 @@
+name: Daily Matches Update
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-matches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Write daily matches.json
+        run: |
+          mkdir -p elemzo
+          cat << 'EOF' > elemzo/matches.json
+          [
+            {
+              "sport": "Labdarúgás",
+              "name": "Ferencváros - Debrecen",
+              "league": "NB I",
+              "odd1": 1.85,
+              "oddX": 3.50,
+              "odd2": 4.10
+            },
+            {
+              "sport": "Labdarúgás",
+              "name": "Arsenal - Liverpool",
+              "league": "Premier League",
+              "odd1": 2.30,
+              "oddX": 3.40,
+              "odd2": 2.95
+            },
+            {
+              "sport": "Kosárlabda",
+              "name": "Falco - Szolnok",
+              "league": "NB I/A",
+              "odd1": 1.55,
+              "odd2": 2.40
+            }
+          ]
+          EOF
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add elemzo/matches.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update daily matches.json"
+            git push
+          fi
