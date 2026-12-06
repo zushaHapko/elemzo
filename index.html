@@ -468,7 +468,12 @@
 
         <label for="matchSearchInput">Keresés a felvett meccsek között</label>
         <input id="matchSearchInput" placeholder="Csapat vagy bajnokság..." />
-
+		
+		<div style="background:var(--panel-soft);padding:10px;border-radius:12px;border:1px solid var(--gold);margin-top:8px;">
+		<label for="bulkPasteInput" style="margin-top:0;color:var(--gold);">Villám-beillesztés (több meccs egyszerre)</label>
+		<textarea id="bulkPasteInput" rows="3" placeholder="Illessz be sorokat, pl.:&#10;Ferencváros - Debrecen 1.85 3.50 4.10&#10;Real Madrid - Barcelona 2.10 3.40 3.30"></textarea>
+		<button id="bulkImportBtn" type="button" class="gold-btn" style="width:100%;margin-top:6px;">Összes beolvasása egy kattintással</button>
+		</div>
         <h3>Új mérkőzés felvétele</h3>
         <div class="row-2" style="background:var(--panel-soft);padding:10px;border-radius:12px;border:1px solid var(--border);">
           <div>
@@ -647,19 +652,19 @@
 
       <!-- 3. HASÁB: 2-3 MECCSES KÖTÉS-ÖSSZEÁLLÍTÓ -->
       <section id="col-combos" class="floating-panel">
-        <h2>2–3 meccses kötés</h2>
+        <h2>3–4–5 meccses hibrid optimalizáló</h2>
         <p style="font-size:12px;color:var(--muted);margin-top:0;">
-          Kiegyensúlyozott kombinációk a stabilitás és a kockázatkezelés szempontjából.
+          Kizárólag a már elemzett mérkőzésekből, a statisztikai tényezők és a piaci szorzók eltérése alapján összeállított kockázati portfóliók.
         </p>
 
-        <button id="calcCombosBtn" type="button" style="width:100%;margin-bottom:9px;">Kötések számítása</button>
+        <button id="calcCombosBtn" type="button" class="gold-btn" style="width:100%;margin-bottom:9px;">3 / 4 / 5-ös portfóliók optimalizálása</button>
         <div id="combosContainer">
-          <div class="combo-card" style="color:var(--muted);">Adj meg legalább 2 mérkőzést szorzókkal.</div>
+          <div class="combo-card" style="color:var(--muted);">Vegyél fel és elemezz legalább 3 mérkőzést az optimalizáláshoz.</div>
         </div>
 
-        <button id="aiComboReviewBtn" type="button" class="secondary" style="width:100%;">Kötések AI-értékelése</button>
+        <button id="aiComboReviewBtn" type="button" class="secondary" style="width:100%;">Kötések kockázati AI-auditja</button>
         <div id="comboAiOutput" class="analysis-box" style="min-height:90px;font-size:12px;">
-          A 2–3 meccses kombinációk kockázati és összhang-értékelése itt jelenik meg.
+          A 3, 4 és 5 meccses kombinációk gyenge pontjainak és statisztikai összhangjának ellenőrzése.
         </div>
       </section>
     </main>
@@ -889,6 +894,73 @@
       loadSelectedMatchToForm();
       calculateCombinations();
     });
+	
+	document.getElementById("bulkImportBtn").addEventListener("click", () => {
+  const raw = document.getElementById("bulkPasteInput").value.trim();
+  if (!raw) return;
+
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  let addedCount = 0;
+
+  lines.forEach((line, idx) => {
+    // Szorzók kinyerése a sorból (pl. 1.85 vagy 1,85 formátumban)
+    const oddMatches = line.match(/\b\d+[.,]\d{2}\b/g);
+    if (!oddMatches || oddMatches.length < 2) return;
+
+    const odds = oddMatches.map((o) => parseFloat(o.replace(",", ".")));
+    // Csapatnevek tisztítása: levágjuk a számokat/szorzókat a sor végéről
+    const firstOddPos = line.search(/\b\d+[.,]\d{2}\b/);
+    let teamsPart = line.slice(0, firstOddPos).replace(/\s+/g, " ").trim();
+    if (!teamsPart) return;
+
+    // Hazai és Vendég szétválasztása kötőjel, "vs" vagy "/" mentén
+    const splitTeams = teamsPart.split(/\s*(?:–|-|—|\bvs\.?\b|\/)\s*/i);
+    const home = splitTeams[0] || teamsPart;
+    const away = splitTeams[1] || "Ellenfél";
+    const cleanName = splitTeams[1] ? `${home} – ${away}` : teamsPart;
+
+    const match = {
+      id: Date.now() + idx,
+      sport: getActiveSport(),
+      name: cleanName,
+      homeTeam: home,
+      awayTeam: away,
+      league: "",
+      odd1: odds[0] || null,
+      oddX: odds.length >= 3 ? odds[1] : null,
+      odd2: odds.length >= 3 ? odds[2] : (odds[1] || null),
+      deepDone: false,
+      injHome: "",
+      injAway: "",
+      cards: "",
+      absenceImpact: 0,
+      scoreForm: 65,
+      scoreVenue: 60,
+      scoreSquad: 70,
+      weights: { wForm: 30, wVenue: 20, wSquad: 30, wMarket: 20 },
+      notes: "",
+      liveMinute: "",
+      liveScore: "",
+      liveMomentum: "Kiegyenlített játék",
+      liveOdd1: null,
+      liveOddX: null,
+      liveOdd2: null,
+      lastReport: ""
+    };
+
+    matches.unshift(match);
+    addedCount++;
+  });
+
+  if (addedCount > 0) {
+    selectedMatchId = matches[0].id;
+    saveMatches();
+    document.getElementById("bulkPasteInput").value = "";
+    renderMatchList();
+    loadSelectedMatchToForm();
+    calculateCombinations();
+  }
+});
 
     function saveMatches() {
       localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(matches));
@@ -1293,51 +1365,91 @@
     document.getElementById("runPreMatchBtn").addEventListener("click", () => runStageAnalysis("pre"));
     document.getElementById("runLiveMatchBtn").addEventListener("click", () => runStageAnalysis("live"));
 
-    // 2-3 MECCSES KÖTÉS-ÖSSZEÁLLÍTÓ
-    function getBestPick(m) {
+    // 3-4-5 MECCSES HIBRID OPTIMALIZÁLÓ
+    function evaluateMatchForPortfolio(m) {
       const probs = computeNormalizedProbs(m.odd1, m.oddX, m.odd2);
       if (!probs) return null;
-      const best = [...probs.normalized].sort((a, b) => b.prob - a.prob)[0];
-      const hybrid = computeHybridScore(m, false).index;
-      const stability = Math.max(1, Math.min(99, Math.round(best.prob * 0.55 + hybrid * 0.45 - (m.absenceImpact || 0) * 0.35)));
-      return { match: m, pickLabel: best.label, odd: best.odd, prob: best.prob, stability };
+
+      // Legvalószínűbb kimenetel a piaci szorzók alapján
+      const bestMarket = [...probs.normalized].sort((a, b) => b.prob - a.prob)[0];
+      const hybridIndex = computeHybridScore(m, false).index;
+
+      // Hibrid előny (Value Edge): mennyivel erősebb a saját statisztikai indexünk, mint a piaci esély
+      const valueEdge = Math.round(hybridIndex - bestMarket.prob);
+
+      // Összesített optimalizálási pontszám (előnyben részesíti az elemzett, alacsony hiányzójú, pozitív eltérésű meccseket)
+      let optScore = hybridIndex * 0.6 + bestMarket.prob * 0.4 + valueEdge * 0.5;
+      if (m.deepDone) optScore += 12; // Bónusz, ha már lefutott rajta a mélyelemzés
+      optScore -= (m.absenceImpact || 0) * 0.5; // Büntetés súlyos sérülés / piros lap esetén
+
+      return {
+        match: m,
+        pickLabel: bestMarket.label,
+        odd: bestMarket.odd,
+        marketProb: bestMarket.prob,
+        hybridIndex,
+        valueEdge,
+        optScore: Math.max(1, Math.min(99, Math.round(optScore)))
+      };
     }
 
     let latestCombos = [];
 
     function calculateCombinations() {
       const container = document.getElementById("combosContainer");
-      const list = matches.map(getBestPick).filter(Boolean).sort((a, b) => b.stability - a.stability);
+      const evaluated = matches
+        .map(evaluateMatchForPortfolio)
+        .filter(Boolean)
+        .sort((a, b) => b.optScore - a.optScore);
 
-      if (list.length < 2) {
+      if (evaluated.length < 3) {
         latestCombos = [];
-        container.innerHTML = `<div class="combo-card" style="color:var(--muted);">Adj meg legalább 2 mérkőzést szorzókkal.</div>`;
+        container.innerHTML = `<div class="combo-card" style="color:var(--muted);">Vegyél fel legalább 3 mérkőzést szorzókkal (jelenleg: ${evaluated.length} db) a 3-as, 4-es és 5-ös kombinációkhoz.</div>`;
         return;
       }
 
       const combos = [];
-      combos.push(makeCombo("2-es stabilabb kötés", list.slice(0, 2)));
-      if (list.length >= 3) combos.push(makeCombo("3-as kiegyensúlyozott kötés", list.slice(0, 3)));
+      // 3-as stabil portfólió (a 3 legmagasabb optimalizált pontszámú meccs)
+      combos.push(makeCombo("3-as Stabil Hibrid Kötés", evaluated.slice(0, 3)));
+
+      // 4-es Value (eltérés-alapú) portfólió, ha van legalább 4 meccs
+      if (evaluated.length >= 4) {
+        const byValue = [...evaluated].sort((a, b) => b.valueEdge - a.valueEdge).slice(0, 4);
+        combos.push(makeCombo("4-es Statisztikai Előny (Value) Kötés", byValue));
+      }
+
+      // 5-ös széles portfólió, ha van legalább 5 meccs
+      if (evaluated.length >= 5) {
+        combos.push(makeCombo("5-ös Kockázatmegosztó Kötés", evaluated.slice(0, 5)));
+      }
 
       latestCombos = combos;
       container.innerHTML = combos
         .map(
           (c) => `
           <div class="combo-card">
-            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <strong>${c.title}</strong>
-              <span class="pill accent">Szorzó: ${c.totalOdd.toFixed(2)}</span>
+              <span class="pill gold">Eredő: ${c.totalOdd.toFixed(2)}</span>
             </div>
             ${c.items
               .map(
                 (it) => `
-                <div style="padding:3px 0;border-bottom:1px solid var(--border);">
-                  <strong>${escapeHtml(it.match.name)}</strong> • ${it.pickLabel} @ ${it.odd} (stabilitás: ${it.stability})
+                <div style="padding:4px 0;border-bottom:1px solid var(--border);">
+                  <div style="display:flex;justify-content:space-between;">
+                    <strong>${escapeHtml(it.match.name)}</strong>
+                    <span style="color:${it.valueEdge >= 0 ? "var(--success)" : "var(--warn)"};font-weight:700;">
+                      ${it.valueEdge >= 0 ? "+" + it.valueEdge : it.valueEdge}% eltérés
+                    </span>
+                  </div>
+                  <div style="font-size:11px;color:var(--muted);">
+                    Irány: ${it.pickLabel} @ ${it.odd} • Hibrid: ${it.hybridIndex}/100 ${it.match.deepDone ? "✓" : "(nincs mélyelemzés)"}
+                  </div>
                 </div>`
               )
               .join("")}
-            <div style="margin-top:5px;font-size:11px;color:var(--muted);">
-              Együttes esély: <strong>${c.jointProb.toFixed(1)}%</strong> • Leggyengébb: <strong>${escapeHtml(c.weakest.match.name)}</strong>
+            <div style="margin-top:6px;font-size:11px;color:var(--muted);">
+              Matematikai együttes esély: <strong>${c.jointProb.toFixed(1)}%</strong> • Legkockázatosabb: <strong>${escapeHtml(c.weakest.match.name)}</strong>
             </div>
           </div>`
         )
@@ -1346,8 +1458,8 @@
 
     function makeCombo(title, items) {
       const totalOdd = items.reduce((a, b) => a * b.odd, 1);
-      const jointProb = items.reduce((a, b) => a * (b.prob / 100), 1) * 100;
-      const weakest = [...items].sort((a, b) => a.stability - b.stability)[0];
+      const jointProb = items.reduce((a, b) => a * (b.marketProb / 100), 1) * 100;
+      const weakest = [...items].sort((a, b) => a.optScore - b.optScore)[0];
       return { title, items, totalOdd, jointProb, weakest };
     }
 
@@ -1358,11 +1470,39 @@
       const btn = document.getElementById("aiComboReviewBtn");
       const out = document.getElementById("comboAiOutput");
       btn.disabled = true;
-      out.textContent = "Kötések kockázati értékelése...";
+      out.textContent = "A 3 / 4 / 5-ös portfóliók kockázati és statisztikai auditja folyamatban...";
 
       const text = latestCombos
-        .map((c) => `${c.title} (${c.totalOdd.toFixed(2)}): ` + c.items.map((i) => `${i.match.name} [${i.pickLabel} @ ${i.odd}, stab:${i.stability}]`).join(" | "))
-        .join("\n");
+        .map(
+          (c) =>
+            `${c.title} (eredő szorzó: ${c.totalOdd.toFixed(2)}, együttes esély: ${c.jointProb.toFixed(1)}%):\n` +
+            c.items
+              .map(
+                (i) =>
+                  `- ${i.match.name} [${i.match.sport}]: ${i.pickLabel} @ ${i.odd}, hibrid index: ${i.hybridIndex}/100, eltérés: ${i.valueEdge}%, hiányzók/lapok: ${i.match.injHome || "-"} / ${i.match.injAway || "-"} / ${i.match.cards || "-"}`
+              )
+              .join("\n")
+        )
+        .join("\n\n");
+
+      try {
+        out.textContent = await callGeminiWithFallback(
+          [
+            "Te egy objektív, statisztikai és kockázatkezelési sportelemző vagy. Tájékoztató hangnemben írj magyarul, biztos nyeremény vagy fogadási tanács ígérete nélkül.",
+            "Elemezd az alábbi 3, 4 és 5 meccses hibrid portfóliókat:",
+            "1. Melyik kombinációban van a legjobb egyensúly a statisztikai előny (eltérés) és a kockázat között?",
+            "2. Melyik mérkőzés a leggyengébb láncszem (pl. sérülés, piros lap vagy túl alacsony együttes valószínűség miatt), amit érdemes kivenni vagy élőben megvárni?",
+            "3. Zárd egy rövid emlékeztetővel, hogy a számítás statisztikai döntéstámogatás, a kockázatot a felhasználó viseli.",
+            "",
+            text
+          ].join("\n")
+        );
+      } catch (err) {
+        out.textContent = "Hiba: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
       try {
         out.textContent = await callGeminiWithFallback(
