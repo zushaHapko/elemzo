@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="graphite">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StatMűhely" />
+  <title>StatMűhely – Zárt Körű Sportelemző</title>
+
+  <script>
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><path d="M120 350 L205 250 L275 295 L392 155" stroke="#eab308" stroke-width="36" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="392" cy="155" r="24" fill="#eab308"/></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+
+      const linkIcon = document.createElement("link");
+      linkIcon.rel = "icon";
+      linkIcon.href = iconUrl;
+      document.head.appendChild(linkIcon);
+
+      const appleIcon = document.createElement("link");
+      appleIcon.rel = "apple-touch-icon";
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: "StatMűhely – Zárt Sportelemző",
+        short_name: "StatMűhely",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+
+  <style>
+    :root, [data-theme="graphite"] {
+      --bg: #0c0f14;
+      --bg-grad: radial-gradient(circle at top right, #18202c, #0c0f14 68%);
+      --panel: #141923;
+      --panel-soft: #1b2230;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-text: #06131f;
+      --gold: #eab308;
+      --border: #273244;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="midnight"] {
+      --bg: #09101d;
+      --bg-grad: radial-gradient(circle at top left, #172744, #09101d 70%);
+      --panel: #101b2e;
+      --panel-soft: #172640;
+      --text: #f8fafc;
+      --muted: #93a7c6;
+      --accent: #f59e0b;
+      --accent-text: #1c1002;
+      --gold: #fbbf24;
+      --border: #23375a;
+      --success: #10b981;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-theme="emerald"] {
+      --bg: #09120f;
+      --bg-grad: radial-gradient(circle at top right, #122720, #09120f 68%);
+      --panel: #101e19;
+      --panel-soft: #172b24;
+      --text: #ecfdf5;
+      --muted: #8fb3a6;
+      --accent: #10b981;
+      --accent-text: #041c13;
+      --gold: #eab308;
+      --border: #223e34;
+      --success: #34d399;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-theme="slate-light"] {
+      --bg: #e8edf4;
+      --bg-grad: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 100%);
+      --panel: #ffffff;
+      --panel-soft: #f4f7fb;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1e40af;
+      --accent-text: #ffffff;
+      --gold: #b45309;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .container { max-width: 1380px; margin: 0 auto; }
+
+    .floating-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      border-top: 3px solid var(--gold);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text);
+    }
+
+    .pill.accent { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .pill.gold { background: rgba(234, 179, 8, 0.16); color: var(--gold); border-color: rgba(234, 179, 8, 0.4); }
+
+    /* 3 hasábos szerkezet */
+    /* 3 hasábos szerkezet */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 290px 1fr 330px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .mobile-tabs {
+      display: none;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-tabs button {
+      flex: 1;
+    }
+
+    @media (max-width: 1150px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .mobile-tabs { display: flex; }
+      .grid-3 > section { display: none; }
+      .grid-3 > section.mob-active { display: block; }
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 7px 0 3px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.secondary {
+      background: var(--panel-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    button.gold-btn {
+      background: var(--gold);
+      color: #141002;
+    }
+
+    button.danger-btn {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .match-item {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .match-item.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    .match-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .match-teams { font-weight: 700; font-size: 13px; }
+    .match-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; font-size: 11px; }
+
+    .tag { padding: 2px 7px; border-radius: 7px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); }
+    .tag.alert { border-color: rgba(239, 68, 68, 0.45); color: var(--danger); }
+    .tag.ok { border-color: rgba(34, 197, 94, 0.45); color: var(--success); }
+
+    .step-banner {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .prob-bar-wrap {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      margin: 10px 0;
+    }
+
+    .prob-row { display: grid; grid-template-columns: 82px 1fr 48px; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 5px; }
+    .bar-bg { height: 8px; background: var(--panel); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .slider-row { display: grid; grid-template-columns: 145px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+
+    .analysis-box {
+      margin-top: 10px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      min-height: 110px;
+    }
+
+    .combo-card {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 9px;
+      font-size: 12px;
+    }
+
+    .disclaimer-footer {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--warn);
+      font-size: 12px;
+    }
+
+    .gate-overlay, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 18, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
+    }
+
+    .gate-card, .modal-box {
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- BELÉPŐ KAPU -->
+  <div id="securityGate" class="gate-overlay">
+    <div class="gate-card">
+      <div class="brand-title">StatMűhely • Zárt Körű Hozzáférés</div>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 12px;">
+        Privát, nem kereskedelmi (0 Ft) statisztikai sportelemző eszköz. Az adatok helyben maradnak, előre feltöltött kínálat nincs.
+      </p>
+
+      <label for="gateInviteInput">Zárt körű belépési azonosító</label>
+      <input id="gateInviteInput" type="password" placeholder="Saját belépési kód (min. 4 karakter)" />
+
+      <label for="gateApiKeyInput">Saját Google Gemini API-kulcs</label>
+      <input id="gateApiKeyInput" type="password" placeholder="AQ... vagy AIza..." />
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;color:var(--text);">
+        <input id="rememberDeviceChk" type="checkbox" style="width:auto;" />
+        API-kulcs megjegyzése ezen az eszközön
+      </label>
+
+      <div style="margin-top:10px;padding:10px;border-radius:12px;background:var(--panel-soft);border:1px solid var(--border);font-size:12px;">
+        <label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;color:var(--text);">
+          <input id="acceptLegalChk" type="checkbox" style="width:auto;margin-top:3px;" />
+          <span>
+            Elfogadom: <strong>„Az elemzések tájékoztató jellegűek, nem minősülnek fogadási tanácsadásnak, a fogadás kockázatát a felhasználó viseli.”</strong>
+          </span>
+        </label>
+      </div>
+
+      <div id="gateError" style="color:var(--danger);font-size:12px;margin-top:8px;"></div>
+      <button id="enterAppBtn" type="button" style="width:100%;margin-top:12px;">Belépés</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- FELSŐ SÁV -->
+    <header class="floating-panel topbar">
+      <div>
+        <div class="brand-title">
+          StatMűhely
+          <span class="pill gold" id="activeSportBadge">Labdarúgás (Foci)</span>
+        </div>
+        <div class="brand-sub">
+          A Tippmix Pro kínálatából származó mérkőzések elemzése • Zárt körű, 0 Ft-os statisztikai eszköz
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <select id="themeSelect" aria-label="Háttér színprofil" style="width:auto;">
+          <option value="graphite">Téma: Grafit & Acélkék</option>
+          <option value="midnight">Téma: Éjkék & Borostyán</option>
+          <option value="emerald">Téma: Sötét Smaragd</option>
+          <option value="slate-light">Téma: Világos Pala</option>
+        </select>
+        <button id="openLessonsBtn" type="button" class="secondary">Tanulságnapló (<span id="lessonsCount">0</span>)</button>
+        <button id="openPrivacyBtn" type="button" class="secondary">Adatkezelés</button>
+        <button id="lockAppBtn" type="button" class="danger-btn">Zárolás</button>
+      </div>
+    </header>
+
+    </header>
+
+    <!-- MOBILOS 3 FÜL KAPCSOLÓ (csak 1150px alatt jelenik meg) -->
+    <div class="mobile-tabs" id="mobileTabs">
+      <button type="button" data-tab="col-matches">1. Meccsek</button>
+      <button type="button" data-tab="col-analysis" class="secondary">2. Elemzés</button>
+      <button type="button" data-tab="col-combos" class="secondary">3. Kötés</button>
+    </div>
+
+    <!-- 3 HASÁBOS TÖRZS -->
+    <main class="grid-3">
+      <!-- 1. HASÁB: SPORTÁG, KERESŐ, MÉRKŐZÉS FELVÉTEL ÉS LISTA -->
+      <section id="col-matches" class="floating-panel mob-active">
+        <h2>
+          Kínálat & Lista
+          <span style="font-size:11px;color:var(--muted);" id="matchCounter">0 db</span>
+        </h2>
+
+        <label for="sportSelect">Sportág</label>
+        <select id="sportSelect">
+          <option value="Labdarúgás (Foci)">Labdarúgás (Foci) – Fő profil</option>
+          <option value="Kosárlabda">Kosárlabda</option>
+          <option value="Tenisz">Tenisz</option>
+          <option value="Jégkorong">Jégkorong</option>
+          <option value="Kézilabda">Kézilabda</option>
+          <option value="Röplabda">Röplabda</option>
+          <option value="E-sport">E-sport</option>
+          <option value="Egyéb">Egyéb</option>
+        </select>
+        <input id="customSportInput" class="hidden" placeholder="Sportág neve..." style="margin-top:6px;" />
+
+        <label for="matchSearchInput">Keresés a felvett meccsek között</label>
+        <input id="matchSearchInput" placeholder="Csapat vagy bajnokság..." />
+
+        <h3>Új mérkőzés felvétele</h3>
+        <div class="row-2" style="background:var(--panel-soft);padding:10px;border-radius:12px;border:1px solid var(--border);">
+          <div>
+            <label for="homeTeamInput" style="margin-top:0;color:var(--accent);">Hazai / A csapat</label>
+            <input id="homeTeamInput" placeholder="pl. Ferencváros" />
+            <label for="odd1Input">Hazai / A szorzó (1)</label>
+            <input id="odd1Input" type="number" step="0.01" min="1.01" placeholder="pl. 1.85" />
+          </div>
+          <div>
+            <label for="awayTeamInput" style="margin-top:0;color:var(--gold);">Vendég / B csapat</label>
+            <input id="awayTeamInput" placeholder="pl. Debrecen" />
+            <label for="odd2Input">Vendég / B szorzó (2)</label>
+            <input id="odd2Input" type="number" step="0.01" min="1.01" placeholder="pl. 4.10" />
+          </div>
+        </div>
+
+        <div class="row-2" style="margin-top:6px;">
+          <div>
+            <label for="oddXInput">Döntetlen szorzó (X, ha van)</label>
+            <input id="oddXInput" type="number" step="0.01" min="1.01" placeholder="pl. 3.50" />
+          </div>
+          <div>
+            <label for="leagueInput">Bajnokság (opcionális)</label>
+            <input id="leagueInput" placeholder="pl. NB I" />
+          </div>
+        </div>
+
+        <button id="addMatchBtn" type="button" style="width:100%;margin-top:9px;">+ Mérkőzés felvétele</button>
+
+        <h3>Mérkőzések</h3>
+        <div id="matchListContainer"></div>
+      </section>
+
+      <!-- 2. HASÁB: KAPUZOTT (1. MÉLYELEMZÉS -> 2. MECCS ELŐTTI / 3. ÉLŐ) PANEL -->
+      <section id="col-analysis" class="floating-panel">
+        <h2>
+          <span id="detailTitle">Válassz vagy vegyél fel mérkőzést</span>
+          <span class="pill" id="detailSportTag">Foci</span>
+        </h2>
+
+        <div class="step-banner">
+          <span id="gateStatusText">1. lépés: Futtasd le előbb a <strong>Mélyelemzést</strong>, amely kitölti a tényezőket és beállítja a súlyokat.</span>
+          <span class="pill" id="deepDoneBadge">Mélyelemzés: függőben</span>
+        </div>
+
+        <label for="notesInput">Kiindulási jegyzetek / statisztikák (mélyelemzés előtt)</label>
+        <textarea id="notesInput" rows="2" placeholder="Írd le a meglévő infókat, híreket vagy élő állást..."></textarea>
+
+        <!-- 1. LÉPÉS GOMB -->
+        <button id="runDeepAnalysisBtn" type="button" class="gold-btn" style="width:100%;margin-top:8px;">
+          1. Mélyelemzés futtatása (Tényezők kitöltése & Súlyozás)
+        </button>
+
+        <!-- 2. ÉS 3. LÉPÉS GOMBOK (CSAKEGYMÁS UTÁN / MÉLYELEMZÉS UTÁN AKTÍVAK) -->
+        <div class="step-actions">
+          <button id="runPreMatchBtn" type="button" disabled>2. Meccs előtti elemzés</button>
+          <button id="runLiveMatchBtn" type="button" class="secondary" disabled>3. Élő (meccs közbeni) elemzés</button>
+        </div>
+
+        <!-- Élő adatok mezői -->
+        <div id="liveInputsBox" style="background:var(--panel-soft);border:1px solid var(--border);border-radius:14px;padding:11px;margin-top:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:4px;">ÉLŐ MÉRKŐZÉS ADATOK (3. LÉPÉSHEZ)</div>
+          <div class="row-3">
+            <div>
+              <label for="liveMinuteInput">Eltelt idő</label>
+              <input id="liveMinuteInput" placeholder="pl. 62. perc" />
+            </div>
+            <div>
+              <label for="liveScoreInput">Aktuális állás</label>
+              <input id="liveScoreInput" placeholder="pl. 1 - 0" />
+            </div>
+            <div>
+              <label for="liveMomentumInput">Játék képe</label>
+              <select id="liveMomentumInput">
+                <option value="Kiegyenlített játék">Kiegyenlített</option>
+                <option value="Hazai/A fölényben">Hazai/A fölény</option>
+                <option value="Vendég/B fölényben">Vendég/B fölény</option>
+                <option value="Lassú tempó">Lassú tempó</option>
+              </select>
+            </div>
+          </div>
+          <label>Élő szorzók (opcionális)</label>
+          <div class="row-3">
+            <input id="liveOdd1" type="number" step="0.01" placeholder="Élő 1" />
+            <input id="liveOddX" type="number" step="0.01" placeholder="Élő X" />
+            <input id="liveOdd2" type="number" step="0.01" placeholder="Élő 2" />
+          </div>
+        </div>
+
+        <!-- Piaci valószínűség -->
+        <div class="prob-bar-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <strong>Piaci valószínűség</strong>
+            <span id="overroundLabel" style="color:var(--muted);">Árrés: -</span>
+          </div>
+          <div id="probBars">Add meg a szorzókat a számításhoz.</div>
+        </div>
+
+        <!-- Mélyelemzés által kitöltött / kézzel szerkeszthető tényezők -->
+        <h3>Tényezők (Mélyelemzés tölti ki, kézzel felülírható)</h3>
+        <div class="row-2">
+          <div>
+            <label for="injHomeInput">Hazai / A sérültek & hiányzók</label>
+            <input id="injHomeInput" placeholder="Mélyelemzés után kitöltve..." />
+          </div>
+          <div>
+            <label for="injAwayInput">Vendég / B sérültek & hiányzók</label>
+            <input id="injAwayInput" placeholder="Mélyelemzés után kitöltve..." />
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label for="cardsInput">Piros lapok / eltiltások</label>
+            <input id="cardsInput" placeholder="Mélyelemzés után kitöltve..." />
+          </div>
+          <div>
+            <label for="absenceImpactSelect">Hiányzók / lapok hatása</label>
+            <select id="absenceImpactSelect">
+              <option value="0">0 – Nincs lényeges hatás</option>
+              <option value="15">-15 – Mérsékelt hatás</option>
+              <option value="30">-30 – Komoly kulcshiány</option>
+              <option value="45">-45 – Kritikus / emberhátrány</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-3">
+          <div>
+            <label for="scoreForm">Forma (0–100)</label>
+            <input id="scoreForm" type="number" min="0" max="100" value="65" />
+          </div>
+          <div>
+            <label for="scoreVenue">Helyszín / pálya (0–100)</label>
+            <input id="scoreVenue" type="number" min="0" max="100" value="60" />
+          </div>
+          <div>
+            <label for="scoreSquad">Keretállapot (0–100)</label>
+            <input id="scoreSquad" type="number" min="0" max="100" value="70" />
+          </div>
+        </div>
+
+        <!-- Súlyozási csúszkák -->
+        <h3>Súlyozás (Mélyelemzés állítja be)</h3>
+        <div class="slider-row">
+          <span>Forma súlya</span>
+          <input id="wForm" type="range" min="5" max="60" value="30" />
+          <span id="wFormVal">30%</span>
+        </div>
+        <div class="slider-row">
+          <span>Helyszín / pálya súlya</span>
+          <input id="wVenue" type="range" min="5" max="60" value="20" />
+          <span id="wVenueVal">20%</span>
+        </div>
+        <div class="slider-row">
+          <span>Sérülés / lapok súlya</span>
+          <input id="wSquad" type="range" min="5" max="60" value="30" />
+          <span id="wSquadVal">30%</span>
+        </div>
+        <div class="slider-row">
+          <span>Piaci szorzó súlya</span>
+          <input id="wMarket" type="range" min="5" max="60" value="20" />
+          <span id="wMarketVal">20%</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:11px;background:var(--panel-soft);border:1px solid var(--border);font-size:13px;">
+          <span>Hibrid stabilitási index:</span>
+          <strong id="hybridIndexLabel" style="color:var(--gold);font-size:15px;">- / 100</strong>
+        </div>
+
+        <div id="analysisResultBox" class="analysis-box">Előbb futtasd le az 1. Mélyelemzést — ez tölti ki a tényezőket és a súlyokat, majd feloldja a 2. Meccs előtti és 3. Élő elemzést.</div>
+
+        <button id="closeMatchLessonBtn" type="button" class="secondary" style="width:100%;margin-top:10px;">
+          Meccs lezárása & Tanulság rögzítése
+        </button>
+      </section>
+
+      <!-- 3. HASÁB: 2-3 MECCSES KÖTÉS-ÖSSZEÁLLÍTÓ -->
+      <section id="col-combos" class="floating-panel">
+        <h2>2–3 meccses kötés</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+          Kiegyensúlyozott kombinációk a stabilitás és a kockázatkezelés szempontjából.
+        </p>
+
+        <button id="calcCombosBtn" type="button" style="width:100%;margin-bottom:9px;">Kötések számítása</button>
+        <div id="combosContainer">
+          <div class="combo-card" style="color:var(--muted);">Adj meg legalább 2 mérkőzést szorzókkal.</div>
+        </div>
+
+        <button id="aiComboReviewBtn" type="button" class="secondary" style="width:100%;">Kötések AI-értékelése</button>
+        <div id="comboAiOutput" class="analysis-box" style="min-height:90px;font-size:12px;">
+          A 2–3 meccses kombinációk kockázati és összhang-értékelése itt jelenik meg.
+        </div>
+      </section>
+    </main>
+
+    <footer class="disclaimer-footer">
+      <strong>Jogi nyilatkozat:</strong> Az elemzések tájékoztató jellegűek, nem minősülnek fogadási tanácsadásnak, a fogadás kockázatát a felhasználó viseli. Zárt körű, ingyenes (0 Ft), nem kereskedelmi magánprojekt; a Tippmix Pro név kizárólag forráshivatkozásként szerepel.
+    </footer>
+  </div>
+
+  <!-- TANULSÁGNAPLÓ MODAL -->
+  <div id="lessonsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2>Tanulságnapló</h2>
+      <p style="font-size:12px;color:var(--muted);">A lezárt meccsek tanulságait az elemzések automatikusan figyelembe veszik.</p>
+
+      <div style="background:var(--panel-soft);padding:11px;border-radius:13px;border:1px solid var(--border);margin-bottom:10px;">
+        <div class="row-2">
+          <div>
+            <label for="lessonOutcomeInput">Eredmény</label>
+            <input id="lessonOutcomeInput" placeholder="pl. 2-0" />
+          </div>
+          <div>
+            <label for="lessonTagSelect">Tényező</label>
+            <select id="lessonTagSelect">
+              <option value="Forma / statisztika">Forma / statisztika</option>
+              <option value="Sérülés / hiányzó">Sérülés / hiányzó</option>
+              <option value="Piros lap / eltiltás">Piros lap / eltiltás</option>
+              <option value="Élő dinamika">Élő dinamika</option>
+            </select>
+          </div>
+        </div>
+        <label for="lessonNoteInput">Tanulság</label>
+        <textarea id="lessonNoteInput" rows="2" placeholder="Mit tanultál ebből a mérkőzésből?"></textarea>
+        <button id="saveLessonBtn" type="button" style="width:100%;margin-top:8px;">Mentés a naplóba</button>
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <button id="exportJsonBtn" type="button" class="secondary">Export (JSON)</button>
+        <button id="importJsonBtn" type="button" class="secondary">Import (JSON)</button>
+        <input id="importFileInput" type="file" accept=".json" class="hidden" />
+      </div>
+
+      <div id="lessonsListContainer"></div>
+      <button id="closeLessonsModalBtn" type="button" style="width:100%;margin-top:10px;">Bezárás</button>
+    </div>
+  </div>
+
+  <!-- ADATKEZELÉS MODAL -->
+  <div id="privacyModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2>Adatkezelés & Biztonság</h2>
+      <ul style="font-size:13px;padding-left:18px;line-height:1.55;">
+        <li>Zárt körű, magáncélú, ingyenes (0 Ft) eszköz – nincs kereskedelmi cél vagy fogadásösztönzés.</li>
+        <li>Személyes adatokat nem gyűjt, saját szervert nem használ.</li>
+        <li>Az API-kulcs helyben marad, a kérés közvetlenül a Google Gemini API felé megy.</li>
+        <li>Az elemzések tájékoztató jellegűek, nem minősülnek fogadási tanácsadásnak.</li>
+      </ul>
+      <button id="closePrivacyModalBtn" type="button" style="width:100%;margin-top:10px;">Bezárás</button>
+    </div>
+  </div>
+
+  <script>
+    const GEMINI_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-flash"
+    ];
+
+    const STORAGE_KEY_MATCHES = "statmuhely_matches_v2";
+    const STORAGE_KEY_LESSONS = "statmuhely_lessons_v2";
+    const STORAGE_KEY_THEME = "statmuhely_theme_v2";
+    const STORAGE_KEY_API = "statmuhely_api_local_v2";
+    const SESSION_KEY_API = "statmuhely_api_session_v2";
+
+    let matches = JSON.parse(localStorage.getItem(STORAGE_KEY_MATCHES) || "[]");
+    let lessons = JSON.parse(localStorage.getItem(STORAGE_KEY_LESSONS) || "[]");
+    let selectedMatchId = matches[0]?.id || null;
+    let searchQuery = "";
+
+    // Téma kezelése
+    const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "graphite";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeSelect").value = savedTheme;
+
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      document.documentElement.setAttribute("data-theme", e.target.value);
+      localStorage.setItem(STORAGE_KEY_THEME, e.target.value);
+    });
+
+    function getApiKey() {
+      return sessionStorage.getItem(SESSION_KEY_API) || localStorage.getItem(STORAGE_KEY_API) || "";
+    }
+
+    (function initGate() {
+      const key = getApiKey();
+      if (key && sessionStorage.getItem("statmuhely_unlocked") === "1") {
+        document.getElementById("securityGate").classList.add("hidden");
+      } else if (key) {
+        document.getElementById("gateApiKeyInput").value = key;
+      }
+    })();
+
+    document.getElementById("enterAppBtn").addEventListener("click", () => {
+      const invite = document.getElementById("gateInviteInput").value.trim();
+      const apiKey = document.getElementById("gateApiKeyInput").value.trim();
+      const accepted = document.getElementById("acceptLegalChk").checked;
+      const remember = document.getElementById("rememberDeviceChk").checked;
+      const errEl = document.getElementById("gateError");
+
+      if (invite.length < 4) {
+        errEl.textContent = "Adj meg legalább 4 karakteres belépési azonosítót.";
+        return;
+      }
+      if (apiKey.length < 15) {
+        errEl.textContent = "Érvényes Google Gemini API-kulcsot adj meg.";
+        return;
+      }
+      if (!accepted) {
+        errEl.textContent = "El kell fogadnod a tájékoztató jogi nyilatkozatot.";
+        return;
+      }
+
+      sessionStorage.setItem(SESSION_KEY_API, apiKey);
+      sessionStorage.setItem("statmuhely_unlocked", "1");
+      if (remember) localStorage.setItem(STORAGE_KEY_API, apiKey);
+      else localStorage.removeItem(STORAGE_KEY_API);
+
+      errEl.textContent = "";
+      document.getElementById("securityGate").classList.add("hidden");
+    });
+
+    document.getElementById("lockAppBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY_API);
+      sessionStorage.removeItem("statmuhely_unlocked");
+      localStorage.removeItem(STORAGE_KEY_API);
+      document.getElementById("gateApiKeyInput").value = "";
+      document.getElementById("securityGate").classList.remove("hidden");
+    });
+
+    const sportSelect = document.getElementById("sportSelect");
+    const customSportInput = document.getElementById("customSportInput");
+
+    function getActiveSport() {
+      return sportSelect.value === "Egyéb"
+        ? (customSportInput.value.trim() || "Egyéb sportág")
+        : sportSelect.value;
+    }
+
+    sportSelect.addEventListener("change", () => {
+      customSportInput.classList.toggle("hidden", sportSelect.value !== "Egyéb");
+      document.getElementById("activeSportBadge").textContent = getActiveSport();
+    });
+
+    customSportInput.addEventListener("input", () => {
+      document.getElementById("activeSportBadge").textContent = getActiveSport();
+    });
+
+    document.getElementById("matchSearchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderMatchList();
+    });
+
+    document.getElementById("addMatchBtn").addEventListener("click", () => {
+      const home = document.getElementById("homeTeamInput").value.trim();
+      const away = document.getElementById("awayTeamInput").value.trim();
+      if (!home || !away) return;
+
+      const name = `${home} – ${away}`;
+
+      const match = {
+        id: Date.now(),
+        sport: getActiveSport(),
+        name,
+        homeTeam: home,
+        awayTeam: away,
+        league: document.getElementById("leagueInput").value.trim(),
+        odd1: parseFloat(document.getElementById("odd1Input").value) || null,
+        oddX: parseFloat(document.getElementById("oddXInput").value) || null,
+        odd2: parseFloat(document.getElementById("odd2Input").value) || null,
+        deepDone: false,
+        injHome: "",
+        injAway: "",
+        cards: "",
+        absenceImpact: 0,
+        scoreForm: 65,
+        scoreVenue: 60,
+        scoreSquad: 70,
+        weights: { wForm: 30, wVenue: 20, wSquad: 30, wMarket: 20 },
+        notes: "",
+        liveMinute: "",
+        liveScore: "",
+        liveMomentum: "Kiegyenlített játék",
+        liveOdd1: null,
+        liveOddX: null,
+        liveOdd2: null,
+        lastReport: ""
+      };
+
+      matches.unshift(match);
+      selectedMatchId = match.id;
+      saveMatches();
+
+      document.getElementById("homeTeamInput").value = "";
+      document.getElementById("awayTeamInput").value = "";
+      document.getElementById("leagueInput").value = "";
+      document.getElementById("odd1Input").value = "";
+      document.getElementById("oddXInput").value = "";
+      document.getElementById("odd2Input").value = "";
+
+      renderMatchList();
+      loadSelectedMatchToForm();
+      calculateCombinations();
+    });
+
+    function saveMatches() {
+      localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(matches));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function getSelectedMatch() {
+      return matches.find((m) => m.id === selectedMatchId) || null;
+    }
+
+    function renderMatchList() {
+      const container = document.getElementById("matchListContainer");
+      const filtered = matches.filter((m) => {
+        if (!searchQuery) return true;
+        return `${m.name} ${m.sport} ${m.league}`.toLowerCase().includes(searchQuery);
+      });
+      document.getElementById("matchCounter").textContent = `${filtered.length} db`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div style="font-size:12px;color:var(--muted);">Nincs megjeleníthető mérkőzés.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      filtered.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "match-item" + (m.id === selectedMatchId ? " active" : "");
+        const odds = [m.odd1, m.oddX, m.odd2].filter(Boolean).join(" / ") || "Nincs szorzó";
+
+        div.innerHTML = `
+          <div class="match-top">
+            <span>${escapeHtml(m.sport)}${m.league ? " • " + escapeHtml(m.league) : ""}</span>
+            <span data-del="${m.id}" style="color:var(--danger);font-weight:700;padding:0 4px;">✕</span>
+          </div>
+          <div class="match-teams">${escapeHtml(m.name)}</div>
+          <div class="match-meta">
+            <span class="tag">${escapeHtml(odds)}</span>
+            <span class="tag ${m.deepDone ? "ok" : ""}">${m.deepDone ? "Mélyelemzés kész" : "1. lépés szükséges"}</span>
+          </div>
+        `;
+
+        div.addEventListener("click", (e) => {
+          const delId = e.target?.getAttribute?.("data-del");
+          if (delId) {
+            matches = matches.filter((x) => x.id !== Number(delId));
+            if (selectedMatchId === Number(delId)) selectedMatchId = matches[0]?.id || null;
+            saveMatches();
+            renderMatchList();
+            loadSelectedMatchToForm();
+            calculateCombinations();
+            return;
+          }
+          syncFormToCurrentMatch();
+          selectedMatchId = m.id;
+          renderMatchList();
+          loadSelectedMatchToForm();
+        });
+
+        container.appendChild(div);
+      });
+    }
+
+    function syncFormToCurrentMatch() {
+      const m = getSelectedMatch();
+      if (!m) return;
+      m.notes = document.getElementById("notesInput").value.trim();
+      m.liveMinute = document.getElementById("liveMinuteInput").value.trim();
+      m.liveScore = document.getElementById("liveScoreInput").value.trim();
+      m.liveMomentum = document.getElementById("liveMomentumInput").value;
+      m.liveOdd1 = parseFloat(document.getElementById("liveOdd1").value) || null;
+      m.liveOddX = parseFloat(document.getElementById("liveOddX").value) || null;
+      m.liveOdd2 = parseFloat(document.getElementById("liveOdd2").value) || null;
+
+      m.injHome = document.getElementById("injHomeInput").value.trim();
+      m.injAway = document.getElementById("injAwayInput").value.trim();
+      m.cards = document.getElementById("cardsInput").value.trim();
+      m.absenceImpact = Number(document.getElementById("absenceImpactSelect").value) || 0;
+      m.scoreForm = Number(document.getElementById("scoreForm").value) || 50;
+      m.scoreVenue = Number(document.getElementById("scoreVenue").value) || 50;
+      m.scoreSquad = Number(document.getElementById("scoreSquad").value) || 50;
+      m.weights = {
+        wForm: Number(document.getElementById("wForm").value),
+        wVenue: Number(document.getElementById("wVenue").value),
+        wSquad: Number(document.getElementById("wSquad").value),
+        wMarket: Number(document.getElementById("wMarket").value)
+      };
+      saveMatches();
+    }
+
+    function updateGateButtons(m) {
+      const unlocked = Boolean(m && m.deepDone);
+      document.getElementById("runPreMatchBtn").disabled = !unlocked;
+      document.getElementById("runLiveMatchBtn").disabled = !unlocked;
+
+      const badge = document.getElementById("deepDoneBadge");
+      const status = document.getElementById("gateStatusText");
+
+      if (!m) {
+        badge.textContent = "Nincs meccs";
+        badge.className = "pill";
+        return;
+      }
+
+      if (unlocked) {
+        badge.textContent = "Mélyelemzés kész";
+        badge.className = "pill accent";
+        status.innerHTML = "1. lépés kész — most már indítható a <strong>2. Meccs előtti</strong> és a <strong>3. Élő elemzés</strong>.";
+      } else {
+        badge.textContent = "1. lépés szükséges";
+        badge.className = "pill gold";
+        status.innerHTML = "Előbb futtasd le az <strong>1. Mélyelemzést</strong> (kitölti a tényezőket és a súlyokat).";
+      }
+    }
+
+    function loadSelectedMatchToForm() {
+      const m = getSelectedMatch();
+      if (!m) {
+        document.getElementById("detailTitle").textContent = "Válassz vagy vegyél fel mérkőzést";
+        document.getElementById("probBars").textContent = "Add meg a szorzókat a számításhoz.";
+        document.getElementById("hybridIndexLabel").textContent = "- / 100";
+        updateGateButtons(null);
+        return;
+      }
+
+      document.getElementById("detailTitle").textContent = m.name;
+      document.getElementById("detailSportTag").textContent = m.sport;
+      document.getElementById("notesInput").value = m.notes || "";
+      document.getElementById("liveMinuteInput").value = m.liveMinute || "";
+      document.getElementById("liveScoreInput").value = m.liveScore || "";
+      document.getElementById("liveMomentumInput").value = m.liveMomentum || "Kiegyenlített játék";
+      document.getElementById("liveOdd1").value = m.liveOdd1 || "";
+      document.getElementById("liveOddX").value = m.liveOddX || "";
+      document.getElementById("liveOdd2").value = m.liveOdd2 || "";
+
+      document.getElementById("injHomeInput").value = m.injHome || "";
+      document.getElementById("injAwayInput").value = m.injAway || "";
+      document.getElementById("cardsInput").value = m.cards || "";
+      document.getElementById("absenceImpactSelect").value = String(m.absenceImpact || 0);
+      document.getElementById("scoreForm").value = m.scoreForm ?? 65;
+      document.getElementById("scoreVenue").value = m.scoreVenue ?? 60;
+      document.getElementById("scoreSquad").value = m.scoreSquad ?? 70;
+
+      const w = m.weights || { wForm: 30, wVenue: 20, wSquad: 30, wMarket: 20 };
+      document.getElementById("wForm").value = w.wForm;
+      document.getElementById("wVenue").value = w.wVenue;
+      document.getElementById("wSquad").value = w.wSquad;
+      document.getElementById("wMarket").value = w.wMarket;
+
+      document.getElementById("analysisResultBox").textContent =
+        m.lastReport || "Előbb futtasd le az 1. Mélyelemzést, ezután válnak aktívvá a meccs előtti és élő elemzések.";
+
+      updateGateButtons(m);
+      updateWeightsAndIndex();
+    }
+
+    function computeNormalizedProbs(o1, oX, o2) {
+      const items = [];
+      if (o1 && o1 > 1) items.push({ label: "1 (Hazai/A)", odd: o1, raw: 1 / o1 });
+      if (oX && oX > 1) items.push({ label: "X (Döntetlen)", odd: oX, raw: 1 / oX });
+      if (o2 && o2 > 1) items.push({ label: "2 (Vendég/B)", odd: o2, raw: 1 / o2 });
+      if (items.length < 2) return null;
+
+      const sumRaw = items.reduce((acc, it) => acc + it.raw, 0);
+      return {
+        overround: ((sumRaw - 1) * 100).toFixed(1),
+        normalized: items.map((it) => ({ ...it, prob: (it.raw / sumRaw) * 100 }))
+      };
+    }
+
+    function computeHybridScore(m, preferLive = false) {
+      const probs = preferLive && (m.liveOdd1 || m.liveOdd2)
+        ? computeNormalizedProbs(m.liveOdd1, m.liveOddX, m.liveOdd2)
+        : computeNormalizedProbs(m.odd1, m.oddX, m.odd2);
+
+      const topProb = probs ? Math.max(...probs.normalized.map((p) => p.prob)) : 50;
+      const adjSquad = Math.max(0, Math.min(100, (m.scoreSquad ?? 70) - (m.absenceImpact || 0)));
+
+      const wF = Number(document.getElementById("wForm").value);
+      const wV = Number(document.getElementById("wVenue").value);
+      const wS = Number(document.getElementById("wSquad").value);
+      const wM = Number(document.getElementById("wMarket").value);
+      const sumW = wF + wV + wS + wM;
+
+      const index = Math.round(
+        (wF * (m.scoreForm ?? 65) + wV * (m.scoreVenue ?? 60) + wS * adjSquad + wM * topProb) / sumW
+      );
+      return { index, probs, adjSquad, weights: { wF, wV, wS, wM } };
+    }
+
+    function updateWeightsAndIndex() {
+      ["wForm", "wVenue", "wSquad", "wMarket"].forEach((id) => {
+        document.getElementById(id + "Val").textContent = document.getElementById(id).value + "%";
+      });
+      recalculateUI();
+    }
+
+    function recalculateUI() {
+      syncFormToCurrentMatch();
+      const m = getSelectedMatch();
+      if (!m) return;
+
+      const calc = computeHybridScore(m, false);
+      document.getElementById("hybridIndexLabel").textContent = `${calc.index} / 100`;
+
+      if (calc.probs) {
+        document.getElementById("overroundLabel").textContent = `Árrés: ~${calc.probs.overround}%`;
+        document.getElementById("probBars").innerHTML = calc.probs.normalized
+          .map(
+            (p) => `
+            <div class="prob-row">
+              <span>${p.label}</span>
+              <div class="bar-bg"><div class="bar-fill" style="width:${p.prob.toFixed(1)}%"></div></div>
+              <strong>${p.prob.toFixed(1)}%</strong>
+            </div>`
+          )
+          .join("");
+      } else {
+        document.getElementById("overroundLabel").textContent = "Árrés: -";
+        document.getElementById("probBars").textContent = "Legalább két kimenetel szorzója szükséges.";
+      }
+
+      renderMatchList();
+      calculateCombinations();
+    }
+
+    [
+      "notesInput", "liveMinuteInput", "liveScoreInput", "liveMomentumInput",
+      "liveOdd1", "liveOddX", "liveOdd2", "injHomeInput", "injAwayInput",
+      "cardsInput", "absenceImpactSelect", "scoreForm", "scoreVenue", "scoreSquad"
+    ].forEach((id) => {
+      document.getElementById(id).addEventListener("input", recalculateUI);
+    });
+
+    ["wForm", "wVenue", "wSquad", "wMarket"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateWeightsAndIndex);
+    });
+
+    function getRelevantLessons(sport) {
+      const same = lessons.filter((l) => l.sport === sport);
+      const other = lessons.filter((l) => l.sport !== sport);
+      return [...same, ...other].slice(0, 5);
+    }
+
+    async function callGeminiWithFallback(promptText) {
+      const gemKey = (getApiKey() || "").trim();
+      if (!gemKey) throw new Error("Nincs aktív API-kulcs.");
+
+      let lastError = null;
+      const parts = [{ text: promptText }];
+
+      for (const model of GEMINI_MODELS) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(gemKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts }] })
+            }
+          );
+
+          const rawText = await res.text();
+          let data = {};
+          try { data = JSON.parse(rawText); } catch (_) { data = { error: { message: rawText } }; }
+
+          if (res.ok) {
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          }
+
+          const msg = data.error?.message || rawText || `HTTP ${res.status}`;
+          lastError = new Error(`${model}: ${msg}`);
+
+          const overloaded =
+            res.status === 503 ||
+            res.status === 429 ||
+            /high demand|overloaded|temporarily unavailable|try again later/i.test(msg);
+
+          if (!overloaded) throw lastError;
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 900));
+        }
+      }
+      throw lastError || new Error("A modellek jelenleg túlterheltek.");
+    }
+
+    // 1. LÉPÉS: MÉLYELEMZÉS -> KITÖLTI A TÉNYEZŐKET ÉS SÚLYOKAT, FELOLDJA A 2. ÉS 3. LÉPÉST
+    document.getElementById("runDeepAnalysisBtn").addEventListener("click", async () => {
+      const m = getSelectedMatch();
+      if (!m) return;
+      syncFormToCurrentMatch();
+
+      const btn = document.getElementById("runDeepAnalysisBtn");
+      const out = document.getElementById("analysisResultBox");
+      btn.disabled = true;
+      out.textContent = "1. Mélyelemzés fut: tényezők és súlyok összeállítása...";
+
+      const lessonsText = getRelevantLessons(m.sport)
+        .map((l) => `- [${l.sport} | ${l.tag}] ${l.matchName} (${l.outcome}): ${l.note}`)
+        .join("\n") || "Még nincs korábbi tanulság.";
+
+      const prompt = [
+        "Te egy objektív, statisztikai és valószínűségi sportelemző asszisztens vagy. Soha ne ígérj biztos nyereményt és ne adj fogadási tanácsot.",
+        `Sportág: ${m.sport} | Mérkőzés: ${m.name} (${m.league || "ismeretlen sorozat"})`,
+        `Alapszorzók (1/X/2): ${m.odd1 || "-"} / ${m.oddX || "-"} / ${m.odd2 || "-"}`,
+        `Élő állás/idő: ${m.liveScore || "-"} @ ${m.liveMinute || "-"}, lendület: ${m.liveMomentum}`,
+        `Felhasználói jegyzetek: ${m.notes || "nincs"}`,
+        `Tanulságnapló:\n${lessonsText}`,
+        "",
+        "Feladat: Készíts magyar nyelvű mélyelemzést, majd a legvégén pontosan egy JSON blokkban add meg a javasolt mezőket és súlyokat (5 és 60 közötti súlyok, összegük 100):",
+        "```json",
+        '{"injHome":"","injAway":"","cards":"","absenceImpact":0,"scoreForm":65,"scoreVenue":60,"scoreSquad":70,"weights":{"wForm":30,"wVenue":20,"wSquad":30,"wMarket":20}}',
+        "```"
+      ].join("\n");
+
+      try {
+        const raw = await callGeminiWithFallback(prompt);
+        const jsonMatch = raw.match(/```json\s*([\s\S]*?)```/i);
+        if (jsonMatch) {
+          try {
+            const parsed = JSON.parse(jsonMatch[1]);
+            if (typeof parsed.injHome === "string") m.injHome = parsed.injHome;
+            if (typeof parsed.injAway === "string") m.injAway = parsed.injAway;
+            if (typeof parsed.cards === "string") m.cards = parsed.cards;
+            if ([0, 15, 30, 45].includes(Number(parsed.absenceImpact))) m.absenceImpact = Number(parsed.absenceImpact);
+            if (Number.isFinite(Number(parsed.scoreForm))) m.scoreForm = Math.max(0, Math.min(100, Number(parsed.scoreForm)));
+            if (Number.isFinite(Number(parsed.scoreVenue))) m.scoreVenue = Math.max(0, Math.min(100, Number(parsed.scoreVenue)));
+            if (Number.isFinite(Number(parsed.scoreSquad))) m.scoreSquad = Math.max(0, Math.min(100, Number(parsed.scoreSquad)));
+            if (parsed.weights) {
+              m.weights = {
+                wForm: Math.max(5, Math.min(60, Number(parsed.weights.wForm) || 30)),
+                wVenue: Math.max(5, Math.min(60, Number(parsed.weights.wVenue) || 20)),
+                wSquad: Math.max(5, Math.min(60, Number(parsed.weights.wSquad) || 30)),
+                wMarket: Math.max(5, Math.min(60, Number(parsed.weights.wMarket) || 20))
+              };
+            }
+          } catch (_) {}
+        }
+
+        const cleanText = raw.replace(/```json[\s\S]*?```/gi, "").trim();
+        m.deepDone = true;
+        m.lastReport = cleanText;
+        saveMatches();
+        loadSelectedMatchToForm();
+        out.textContent = cleanText;
+      } catch (err) {
+        out.textContent = "Hiba: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 2. ÉS 3. LÉPÉS: MECCS ELŐTTI ÉS ÉLŐ ELEMZÉS
+    async function runStageAnalysis(stage) {
+      const m = getSelectedMatch();
+      if (!m || !m.deepDone) return;
+      syncFormToCurrentMatch();
+
+      const isLive = stage === "live";
+      const out = document.getElementById("analysisResultBox");
+      const btnPre = document.getElementById("runPreMatchBtn");
+      const btnLive = document.getElementById("runLiveMatchBtn");
+      btnPre.disabled = true;
+      btnLive.disabled = true;
+      out.textContent = isLive ? "3. Élő elemzés fut..." : "2. Meccs előtti elemzés fut...";
+
+      const calc = computeHybridScore(m, isLive);
+      const probsStr = calc.probs
+        ? calc.probs.normalized.map((p) => `${p.label}: ${p.prob.toFixed(1)}% (${p.odd})`).join(", ")
+        : "nincs szorzó";
+
+      const prompt = [
+        "Te egy objektív, statisztikai és valószínűségi sportelemző asszisztens vagy. Tájékoztató hangnemben írj magyarul, biztos nyeremény vagy fogadási tanács nélkül.",
+        isLive ? "FELADAT: MECCS KÖZBENI (ÉLŐ) ELEMZÉS" : "FELADAT: MECCS ELŐTTI ELEMZÉS",
+        `Mérkőzés: ${m.name} (${m.sport})`,
+        isLive
+          ? `Élő helyzet: ${m.liveMinute || "-"}, állás: ${m.liveScore || "-"}, játék képe: ${m.liveMomentum}`
+          : `Meccs előtti helyzet: ${m.notes || "nincs"}`,
+        `Piaci bontás: ${probsStr}`,
+        `Hibrid stabilitási index: ${calc.index}/100 | Forma: ${m.scoreForm}, Helyszín: ${m.scoreVenue}, Keret: ${calc.adjSquad}`,
+        `Hiányzók/lapok: Hazai/A: ${m.injHome || "-"}, Vendég/B: ${m.injAway || "-"}, Lapok/eltiltás: ${m.cards || "-"} (-${m.absenceImpact})`,
+        `Súlyok: Forma ${calc.weights.wF}%, Helyszín ${calc.weights.wV}%, Sérülés/lap ${calc.weights.wS}%, Piac ${calc.weights.wM}%`,
+        "",
+        "Add meg a valószínűségi képet, a fő kockázatokat, és hogy mennyire indokolt kivárni vagy óvatosabban kezelni a helyzetet."
+      ].join("\n");
+
+      try {
+        const res = await callGeminiWithFallback(prompt);
+        m.lastReport = res;
+        saveMatches();
+        out.textContent = res;
+      } catch (err) {
+        out.textContent = "Hiba: " + err.message;
+      } finally {
+        updateGateButtons(m);
+      }
+    }
+
+    document.getElementById("runPreMatchBtn").addEventListener("click", () => runStageAnalysis("pre"));
+    document.getElementById("runLiveMatchBtn").addEventListener("click", () => runStageAnalysis("live"));
+
+    // 2-3 MECCSES KÖTÉS-ÖSSZEÁLLÍTÓ
+    function getBestPick(m) {
+      const probs = computeNormalizedProbs(m.odd1, m.oddX, m.odd2);
+      if (!probs) return null;
+      const best = [...probs.normalized].sort((a, b) => b.prob - a.prob)[0];
+      const hybrid = computeHybridScore(m, false).index;
+      const stability = Math.max(1, Math.min(99, Math.round(best.prob * 0.55 + hybrid * 0.45 - (m.absenceImpact || 0) * 0.35)));
+      return { match: m, pickLabel: best.label, odd: best.odd, prob: best.prob, stability };
+    }
+
+    let latestCombos = [];
+
+    function calculateCombinations() {
+      const container = document.getElementById("combosContainer");
+      const list = matches.map(getBestPick).filter(Boolean).sort((a, b) => b.stability - a.stability);
+
+      if (list.length < 2) {
+        latestCombos = [];
+        container.innerHTML = `<div class="combo-card" style="color:var(--muted);">Adj meg legalább 2 mérkőzést szorzókkal.</div>`;
+        return;
+      }
+
+      const combos = [];
+      combos.push(makeCombo("2-es stabilabb kötés", list.slice(0, 2)));
+      if (list.length >= 3) combos.push(makeCombo("3-as kiegyensúlyozott kötés", list.slice(0, 3)));
+
+      latestCombos = combos;
+      container.innerHTML = combos
+        .map(
+          (c) => `
+          <div class="combo-card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+              <strong>${c.title}</strong>
+              <span class="pill accent">Szorzó: ${c.totalOdd.toFixed(2)}</span>
+            </div>
+            ${c.items
+              .map(
+                (it) => `
+                <div style="padding:3px 0;border-bottom:1px solid var(--border);">
+                  <strong>${escapeHtml(it.match.name)}</strong> • ${it.pickLabel} @ ${it.odd} (stabilitás: ${it.stability})
+                </div>`
+              )
+              .join("")}
+            <div style="margin-top:5px;font-size:11px;color:var(--muted);">
+              Együttes esély: <strong>${c.jointProb.toFixed(1)}%</strong> • Leggyengébb: <strong>${escapeHtml(c.weakest.match.name)}</strong>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function makeCombo(title, items) {
+      const totalOdd = items.reduce((a, b) => a * b.odd, 1);
+      const jointProb = items.reduce((a, b) => a * (b.prob / 100), 1) * 100;
+      const weakest = [...items].sort((a, b) => a.stability - b.stability)[0];
+      return { title, items, totalOdd, jointProb, weakest };
+    }
+
+    document.getElementById("calcCombosBtn").addEventListener("click", calculateCombinations);
+
+    document.getElementById("aiComboReviewBtn").addEventListener("click", async () => {
+      if (!latestCombos.length) return;
+      const btn = document.getElementById("aiComboReviewBtn");
+      const out = document.getElementById("comboAiOutput");
+      btn.disabled = true;
+      out.textContent = "Kötések kockázati értékelése...";
+
+      const text = latestCombos
+        .map((c) => `${c.title} (${c.totalOdd.toFixed(2)}): ` + c.items.map((i) => `${i.match.name} [${i.pickLabel} @ ${i.odd}, stab:${i.stability}]`).join(" | "))
+        .join("\n");
+
+      try {
+        out.textContent = await callGeminiWithFallback(
+          `Statisztikai és kockázatkezelési értékelést adj magyarul (biztos tipp ígérete nélkül) ezekre a kötésekre:\n${text}`
+        );
+      } catch (err) {
+        out.textContent = "Hiba: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // TANULSÁGNAPLÓ
+    function updateLessonsCount() {
+      document.getElementById("lessonsCount").textContent = String(lessons.length);
+    }
+
+    function renderLessonsList() {
+      const el = document.getElementById("lessonsListContainer");
+      el.innerHTML = lessons.length
+        ? lessons
+            .map(
+              (l) => `
+              <div class="combo-card">
+                <div style="font-size:11px;color:var(--muted);">${escapeHtml(l.sport)} • ${escapeHtml(l.tag)} • ${escapeHtml(l.date)}</div>
+                <div style="font-weight:700;">${escapeHtml(l.matchName)} (${escapeHtml(l.outcome)})</div>
+                <div>${escapeHtml(l.note)}</div>
+              </div>`
+            )
+            .join("")
+        : `<div style="font-size:12px;color:var(--muted);">Még nincs tanulság.</div>`;
+    }
+
+    document.getElementById("openLessonsBtn").addEventListener("click", () => {
+      renderLessonsList();
+      document.getElementById("lessonsModal").classList.remove("hidden");
+    });
+    document.getElementById("closeMatchLessonBtn").addEventListener("click", () => {
+      renderLessonsList();
+      document.getElementById("lessonsModal").classList.remove("hidden");
+    });
+    document.getElementById("closeLessonsModalBtn").addEventListener("click", () => {
+      document.getElementById("lessonsModal").classList.add("hidden");
+    });
+
+    document.getElementById("saveLessonBtn").addEventListener("click", () => {
+      const m = getSelectedMatch();
+      const outcome = document.getElementById("lessonOutcomeInput").value.trim();
+      const note = document.getElementById("lessonNoteInput").value.trim();
+      if (!outcome || !note) return;
+
+      lessons.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString("hu-HU"),
+        sport: m ? m.sport : getActiveSport(),
+        matchName: m ? m.name : "Általános",
+        outcome,
+        tag: document.getElementById("lessonTagSelect").value,
+        note
+      });
+      localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(lessons));
+      document.getElementById("lessonOutcomeInput").value = "";
+      document.getElementById("lessonNoteInput").value = "";
+      updateLessonsCount();
+      renderLessonsList();
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ matches, lessons }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "statmuhely_mentes.json";
+      a.click();
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFileInput").click());
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result));
+          if (Array.isArray(p.matches)) matches = p.matches;
+          if (Array.isArray(p.lessons)) lessons = p.lessons;
+          selectedMatchId = matches[0]?.id || null;
+          saveMatches();
+          localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(lessons));
+          updateLessonsCount();
+          renderMatchList();
+          loadSelectedMatchToForm();
+          calculateCombinations();
+          renderLessonsList();
+        } catch (_) {
+          alert("Érvénytelen JSON fájl.");
+        }
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById("openPrivacyBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.remove("hidden"));
+    document.getElementById("closePrivacyModalBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.add("hidden"));
+
+    updateLessonsCount();
+    renderMatchList();
+    loadSelectedMatchToForm();
+    calculateCombinations();
+	document.querySelectorAll("#mobileTabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-tab");
+        document.querySelectorAll("#mobileTabs button").forEach((b) => b.classList.add("secondary"));
+        btn.classList.remove("secondary");
+        document.querySelectorAll(".grid-3 > section").forEach((sec) => {
+          sec.classList.toggle("mob-active", sec.id === targetId);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
