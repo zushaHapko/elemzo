@@ -1018,9 +1018,11 @@
         div.addEventListener("click", (e) => {
           const delId = e.target?.getAttribute?.("data-del");
           if (delId) {
-            matches = matches.filter((x) => x.id !== Number(delId));
-            if (selectedMatchId === Number(delId)) selectedMatchId = matches[0]?.id || null;
-            saveMatches();
+            matches = matches.filter((x) => String(x.id) !== String(delId));
+            if (String(selectedMatchId) === String(delId)) {
+              selectedMatchId = matches[0]?.id || null;
+            }
+            if (typeof saveMatches === "function") saveMatches();
             renderMatchList();
             loadSelectedMatchToForm();
             calculateCombinations();
