@@ -375,6 +375,10 @@
     }
 
     .hidden { display: none !important; }
+	
+	@media (max-width: 1150px) {
+  .mobile-hide { display: none !important; }
+}
   </style>
 </head>
 <body>
@@ -426,16 +430,9 @@
       </div>
 
       <div class="controls-row">
-        <select id="themeSelect" aria-label="Háttér színprofil" style="width:auto;">
-          <option value="graphite">Téma: Grafit & Acélkék</option>
-          <option value="midnight">Téma: Éjkék & Borostyán</option>
-          <option value="emerald">Téma: Sötét Smaragd</option>
-          <option value="slate-light">Téma: Világos Pala</option>
-        </select>
-        <button id="openLessonsBtn" type="button" class="secondary">Tanulságnapló (<span id="lessonsCount">0</span>)</button>
-        <button id="openPrivacyBtn" type="button" class="secondary">Adatkezelés</button>
-        <button id="lockAppBtn" type="button" class="danger-btn">Zárolás</button>
-      </div>
+  <button id="openSettingsBtn" type="button" class="secondary">Beállítások</button>
+  <button id="lockAppBtn" type="button" class="danger-btn">Zárolás</button>
+</div>
     </header>
 
     </header>
@@ -667,7 +664,7 @@
       </section>
     </main>
 
-    <footer class="disclaimer-footer">
+    <footer class="disclaimer-footer mobile-hide">
       <strong>Jogi nyilatkozat:</strong> Az elemzések tájékoztató jellegűek, nem minősülnek fogadási tanácsadásnak, a fogadás kockázatát a felhasználó viseli. Zárt körű, ingyenes (0 Ft), nem kereskedelmi magánprojekt; a Tippmix Pro név kizárólag forráshivatkozásként szerepel.
     </footer>
   </div>
@@ -711,18 +708,34 @@
   </div>
 
   <!-- ADATKEZELÉS MODAL -->
-  <div id="privacyModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <h2>Adatkezelés & Biztonság</h2>
-      <ul style="font-size:13px;padding-left:18px;line-height:1.55;">
-        <li>Zárt körű, magáncélú, ingyenes (0 Ft) eszköz – nincs kereskedelmi cél vagy fogadásösztönzés.</li>
-        <li>Személyes adatokat nem gyűjt, saját szervert nem használ.</li>
-        <li>Az API-kulcs helyben marad, a kérés közvetlenül a Google Gemini API felé megy.</li>
-        <li>Az elemzések tájékoztató jellegűek, nem minősülnek fogadási tanácsadásnak.</li>
-      </ul>
-      <button id="closePrivacyModalBtn" type="button" style="width:100%;margin-top:10px;">Bezárás</button>
+  <div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h2>Beállítások</h2>
+
+    <label for="themeSelect">Megjelenés / Téma</label>
+    <select id="themeSelect" aria-label="Háttér színprofil">
+      <option value="graphite">Téma: Grafit & Acélkék</option>
+      <option value="midnight">Téma: Éjkék & Borostyán</option>
+      <option value="emerald">Téma: Sötét Smaragd</option>
+      <option value="slate-light">Téma: Világos Pala</option>
+    </select>
+
+    <div class="row-2" style="margin-top:12px;">
+      <button id="openLessonsBtn" type="button" class="secondary">Tanulságnapló (<span id="lessonsCount">0</span>)</button>
+      <button id="togglePrivacyBoxBtn" type="button" class="secondary">Adatkezelés</button>
     </div>
+
+    <div id="privacyInlineBox" class="hidden" style="margin-top:10px;padding:10px;border-radius:12px;background:var(--panel-soft);border:1px solid var(--border);font-size:12px;">
+      Zárt körű, ingyenes (0 Ft), nem kereskedelmi magánprojekt. Személyes adatot nem gyűjt, az API-kulcs helyben marad, az elemzések tájékoztató jellegűek (nem fogadási tanácsadás).
+    </div>
+
+    <div style="margin-top:12px;padding:10px;border-radius:12px;background:var(--panel-soft);border:1px solid var(--warn);font-size:12px;">
+      <strong>Jogi nyilatkozat:</strong> Az elemzések tájékoztató jellegűek, nem minősülnek fogadási tanácsadásnak, a fogadás kockázatát a felhasználó viseli. A Tippmix Pro név kizárólag forráshivatkozásként szerepel.
+    </div>
+
+    <button id="closeSettingsModalBtn" type="button" style="width:100%;margin-top:12px;">Bezárás</button>
   </div>
+</div>
 
   <script>
     const GEMINI_MODELS = [
@@ -1450,8 +1463,15 @@
       r.readAsText(file);
     });
 
-    document.getElementById("openPrivacyBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.remove("hidden"));
-    document.getElementById("closePrivacyModalBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.add("hidden"));
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+  document.getElementById("settingsModal").classList.remove("hidden");
+});
+document.getElementById("closeSettingsModalBtn").addEventListener("click", () => {
+  document.getElementById("settingsModal").classList.add("hidden");
+});
+document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
+  document.getElementById("privacyInlineBox").classList.toggle("hidden");
+});
 
     updateLessonsCount();
     renderMatchList();
