@@ -1671,15 +1671,24 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
             .map((n) => parseFloat(n.replace(",", ".")))
             .filter((n) => !Number.isNaN(n) && n > 1);
 
+          const odd1 = oddsTokens[0] || 1.85;
+          const oddX = oddsTokens.length >= 3 ? oddsTokens[1] : null;
+          const odd2 = oddsTokens.length >= 3 ? oddsTokens[2] : (oddsTokens[1] || 2.1);
+
+          // Szorzásos 3-4-5-ös kötéshez a kiegyensúlyozott (1.35 - 3.20) szorzók a legrelevánsabbak
+          const sweetSpotCount = [odd1, odd2].filter((o) => o >= 1.35 && o <= 3.2).length;
+          const relevanceScore = sweetSpotCount * 15 - Math.abs(odd1 - 1.85) * 3 - Math.abs(odd2 - 2.15) * 3;
+
           return {
             id: `daily_${Date.now()}_${idx}`,
             sport,
             name,
             league: "",
-            odd1: oddsTokens[0] || 1.85,
-            oddX: oddsTokens.length >= 3 ? oddsTokens[1] : null,
-            odd2: oddsTokens.length >= 3 ? oddsTokens[2] : (oddsTokens[1] || 2.1),
-            odds: oddsTokens
+            odd1,
+            oddX,
+            odd2,
+            odds: oddsTokens,
+            relevanceScore
           };
         })
         .filter(Boolean);
@@ -1689,10 +1698,14 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
         return;
       }
 
+      const sortedByRelevance = [...parsedMatches].sort((a, b) => b.relevanceScore - a.relevanceScore);
+      const targetCount = Math.min(sortedByRelevance.length, 10);
+      const relevantSelection = sortedByRelevance.slice(0, targetCount);
+
       const existingKeys = new Set(matches.map((m) => `${m.sport}|${m.name}`.toLowerCase()));
       let addedCount = 0;
 
-      parsedMatches.forEach((item) => {
+      relevantSelection.forEach((item) => {
         const key = `${item.sport}|${item.name}`.toLowerCase();
         if (!existingKeys.has(key)) {
           existingKeys.add(key);
@@ -1701,14 +1714,15 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
         }
       });
 
+      if (typeof saveMatches === "function") saveMatches();
       if (typeof renderMatchList === "function") renderMatchList();
       if (typeof calculateCombinations === "function") calculateCombinations();
 
       if (statusEl) {
-        statusEl.textContent = `Betöltve: ${addedCount} új meccs (összesen ${parsedMatches.length} sor a napi listában).`;
+        const warning = parsedMatches.length < 10 ? ` (Csak ${parsedMatches.length} sor volt a katalógusban.)` : "";
+        statusEl.textContent = `Betöltve: ${addedCount} új meccs a legrelevánsabb ${relevantSelection.length} közül (3–4–5 kötéshez).${warning}`;
       }
     });
-
     document.querySelectorAll("#mobileTabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetId = btn.getAttribute("data-tab");
