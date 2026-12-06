@@ -469,11 +469,19 @@
         <label for="matchSearchInput">Keresés a felvett meccsek között</label>
         <input id="matchSearchInput" placeholder="Csapat vagy bajnokság..." />
 		
-		<div style="background:var(--panel-soft);padding:10px;border-radius:12px;border:1px solid var(--gold);margin-top:8px;">
-		<label for="bulkPasteInput" style="margin-top:0;color:var(--gold);">Villám-beillesztés (több meccs egyszerre)</label>
-		<textarea id="bulkPasteInput" rows="3" placeholder="Illessz be sorokat, pl.:&#10;Ferencváros - Debrecen 1.85 3.50 4.10&#10;Real Madrid - Barcelona 2.10 3.40 3.30"></textarea>
-		<button id="bulkImportBtn" type="button" class="gold-btn" style="width:100%;margin-top:6px;">Összes beolvasása egy kattintással</button>
-		</div>
+		<div style="background:var(--panel-soft);padding:10px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button id="loadRelevantDailyBtn" type="button" style="flex:1;">Releváns napi meccsek (3–4–5-höz)</button>
+    <button id="toggleDailyEditorBtn" type="button" class="secondary">Reggeli lista szerkesztése</button>
+  </div>
+  <div id="dailyDbStatus" style="font-size:11px;color:var(--muted);margin-top:5px;"></div>
+
+  <div id="dailyCatalogEditor" class="hidden" style="margin-top:8px;">
+    <label for="dailyCatalogInput" style="margin-top:0;">Napi katalógus (soronként: Sportág | Hazai - Vendég | 1 X 2, vagy JSON)</label>
+    <textarea id="dailyCatalogInput" rows="5" placeholder="Labdarúgás | Ferencváros - Debrecen | 1.85 3.50 4.10&#10;Labdarúgás | Real Madrid - Getafe | 1.32 5.20 9.50&#10;Kosárlabda | Falco - Szolnok | 1.45 2.65"></textarea>
+    <button id="saveDailyCatalogBtn" type="button" class="gold-btn" style="width:100%;margin-top:6px;">Napi lista mentése az appba</button>
+  </div>
+</div>
         <h3>Új mérkőzés felvétele</h3>
         <div class="row-2" style="background:var(--panel-soft);padding:10px;border-radius:12px;border:1px solid var(--border);">
           <div>
@@ -1496,17 +1504,6 @@
             "",
             text
           ].join("\n")
-        );
-      } catch (err) {
-        out.textContent = "Hiba: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-      try {
-        out.textContent = await callGeminiWithFallback(
-          `Statisztikai és kockázatkezelési értékelést adj magyarul (biztos tipp ígérete nélkül) ezekre a kötésekre:\n${text}`
         );
       } catch (err) {
         out.textContent = "Hiba: " + err.message;
