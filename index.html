@@ -1638,15 +1638,87 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
       if (statusEl) statusEl.textContent = `Napi lista elmentve (${lines.length} sor).`;
     });
 
-    document.getElementById("loadRelevantDailyBtn")?.addEventListener("click", () => {
+    document.getElementById("loadRelevantDailyBtn")?.addEventListener("click", async () => {
       const statusEl = document.getElementById("dailyDbStatus");
-      const savedRaw = localStorage.getItem("statmuhely_daily_catalog_raw") || "";
       const editorEl = document.getElementById("dailyCatalogEditor");
       const inputEl = document.getElementById("dailyCatalogInput");
 
+      const scoreMatchFor345 = (odd1, odd2) => {
+        const sweetSpotCount = [odd1, odd2].filter((o) => o >= 1.35 && o <= 3.2).length;
+        return sweetSpotCount * 15 - Math.abs(odd1 - 1.85) * 3 - Math.abs(odd2 - 2.15) * 3;
+      };
+
+      const mergeTop10Matches = (candidates, sourceLabel, totalAvailable) => {
+        const sorted = [...candidates]
+          .sort((a, b) => b.relevanceScore - a.relevanceScore)
+          .slice(0, 10);
+
+        const existingKeys = new Set(matches.map((m) => `${m.sport}|${m.name}`.toLowerCase()));
+        let addedCount = 0;
+
+        sorted.forEach((item) => {
+          const key = `${item.sport}|${item.name}`.toLowerCase();
+          if (!existingKeys.has(key)) {
+            existingKeys.add(key);
+            matches.push(item);
+            addedCount += 1;
+          }
+        });
+
+        if (typeof saveMatches === "function") saveMatches();
+        if (typeof renderMatchList === "function") renderMatchList();
+        if (typeof calculateCombinations === "function") calculateCombinations();
+
+        if (statusEl) {
+          const warning = totalAvailable < 10 ? ` (Csak ${totalAvailable} meccs érhető el, 3–4–5-höz legalább 10 ajánlott.)` : "";
+          statusEl.textContent = `${sourceLabel}: ${addedCount} új meccs beemelve a top ${sorted.length} relevánsból.${warning}`;
+        }
+      };
+
+      // 1. Elsődleges forrás: ./matches.json
+      try {
+        const res = await fetch("./matches.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const rawList = Array.isArray(data) ? data : (Array.isArray(data.matches) ? data.matches : []);
+
+          const jsonMatches = rawList
+            .map((m, idx) => {
+              const name = (m.name || `${m.home || ""} - ${m.away || ""}`).trim();
+              const odd1 = Number(m.odd1 ?? m.odds?.[0] ?? 1.85);
+              const oddX = m.oddX != null ? Number(m.oddX) : (m.odds?.length >= 3 ? Number(m.odds[1]) : null);
+              const odd2 = Number(m.odd2 ?? (m.odds?.length >= 3 ? m.odds[2] : m.odds?.[1]) ?? 2.1);
+
+              if (!name || Number.isNaN(odd1) || Number.isNaN(odd2)) return null;
+
+              return {
+                id: m.id || `daily_json_${Date.now()}_${idx}`,
+                sport: m.sport || "Sport",
+                name,
+                league: m.league || "",
+                odd1,
+                oddX,
+                odd2,
+                odds: [odd1, ...(oddX != null && !Number.isNaN(oddX) ? [oddX] : []), odd2],
+                relevanceScore: scoreMatchFor345(odd1, odd2)
+              };
+            })
+            .filter(Boolean);
+
+          if (jsonMatches.length > 0) {
+            mergeTop10Matches(jsonMatches, "matches.json", jsonMatches.length);
+            return;
+          }
+        }
+      } catch (_) {
+        // Ha nem érhető el a matches.json, folytatjuk a localStorage fallbackkal
+      }
+
+      // 2. Tartalék forrás: localStorage napi lista
+      const savedRaw = localStorage.getItem("statmuhely_daily_catalog_raw") || "";
       if (!savedRaw.trim()) {
         editorEl?.classList.remove("hidden");
-        if (statusEl) statusEl.textContent = "Még nincs elmentett napi lista – megnyitottam a szerkesztőt.";
+        if (statusEl) statusEl.textContent = "Nem érhető el a matches.json és nincs mentett napi lista – megnyitottam a szerkesztőt.";
         return;
       }
 
@@ -1654,12 +1726,10 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
         inputEl.value = savedRaw;
       }
 
-      const lines = savedRaw
+      const parsedLocal = savedRaw
         .split(/\r?\n/)
         .map((l) => l.trim())
-        .filter(Boolean);
-
-      const parsedMatches = lines
+        .filter(Boolean)
         .map((line, idx) => {
           const parts = line.split("|").map((p) => p.trim());
           if (parts.length < 2) return null;
@@ -1675,12 +1745,8 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
           const oddX = oddsTokens.length >= 3 ? oddsTokens[1] : null;
           const odd2 = oddsTokens.length >= 3 ? oddsTokens[2] : (oddsTokens[1] || 2.1);
 
-          // Szorzásos 3-4-5-ös kötéshez a kiegyensúlyozott (1.35 - 3.20) szorzók a legrelevánsabbak
-          const sweetSpotCount = [odd1, odd2].filter((o) => o >= 1.35 && o <= 3.2).length;
-          const relevanceScore = sweetSpotCount * 15 - Math.abs(odd1 - 1.85) * 3 - Math.abs(odd2 - 2.15) * 3;
-
           return {
-            id: `daily_${Date.now()}_${idx}`,
+            id: `daily_local_${Date.now()}_${idx}`,
             sport,
             name,
             league: "",
@@ -1688,40 +1754,17 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
             oddX,
             odd2,
             odds: oddsTokens,
-            relevanceScore
+            relevanceScore: scoreMatchFor345(odd1, odd2)
           };
         })
         .filter(Boolean);
 
-      if (!parsedMatches.length) {
+      if (!parsedLocal.length) {
         if (statusEl) statusEl.textContent = "A mentett sorok nem voltak felismerhetők (Sportág | Hazai - Vendég | szorzók).";
         return;
       }
 
-      const sortedByRelevance = [...parsedMatches].sort((a, b) => b.relevanceScore - a.relevanceScore);
-      const targetCount = Math.min(sortedByRelevance.length, 10);
-      const relevantSelection = sortedByRelevance.slice(0, targetCount);
-
-      const existingKeys = new Set(matches.map((m) => `${m.sport}|${m.name}`.toLowerCase()));
-      let addedCount = 0;
-
-      relevantSelection.forEach((item) => {
-        const key = `${item.sport}|${item.name}`.toLowerCase();
-        if (!existingKeys.has(key)) {
-          existingKeys.add(key);
-          matches.push(item);
-          addedCount += 1;
-        }
-      });
-
-      if (typeof saveMatches === "function") saveMatches();
-      if (typeof renderMatchList === "function") renderMatchList();
-      if (typeof calculateCombinations === "function") calculateCombinations();
-
-      if (statusEl) {
-        const warning = parsedMatches.length < 10 ? ` (Csak ${parsedMatches.length} sor volt a katalógusban.)` : "";
-        statusEl.textContent = `Betöltve: ${addedCount} új meccs a legrelevánsabb ${relevantSelection.length} közül (3–4–5 kötéshez).${warning}`;
-      }
+      mergeTop10Matches(parsedLocal, "Helyi napi lista", parsedLocal.length);
     });
     document.querySelectorAll("#mobileTabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
