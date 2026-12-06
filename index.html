@@ -903,7 +903,7 @@
       calculateCombinations();
     });
 	
-	document.getElementById("bulkImportBtn").addEventListener("click", () => {
+	document.getElementById("bulkImportBtn")?.addEventListener("click", () => {
   const raw = document.getElementById("bulkPasteInput").value.trim();
   if (!raw) return;
 
