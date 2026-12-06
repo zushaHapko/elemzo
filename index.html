@@ -1651,7 +1651,60 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
       if (inputEl && !inputEl.value.trim()) {
         inputEl.value = savedRaw;
       }
-      if (statusEl) statusEl.textContent = "Elmentett napi lista elérhető a szerkesztőben.";
+
+      const lines = savedRaw
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const parsedMatches = lines
+        .map((line, idx) => {
+          const parts = line.split("|").map((p) => p.trim());
+          if (parts.length < 2) return null;
+
+          const sport = parts[0] || "Sport";
+          const name = parts[1];
+          const oddsTokens = (parts[2] || "")
+            .split(/\s+/)
+            .map((n) => parseFloat(n.replace(",", ".")))
+            .filter((n) => !Number.isNaN(n) && n > 1);
+
+          return {
+            id: `daily_${Date.now()}_${idx}`,
+            sport,
+            name,
+            league: "",
+            odd1: oddsTokens[0] || 1.85,
+            oddX: oddsTokens.length >= 3 ? oddsTokens[1] : null,
+            odd2: oddsTokens.length >= 3 ? oddsTokens[2] : (oddsTokens[1] || 2.1),
+            odds: oddsTokens
+          };
+        })
+        .filter(Boolean);
+
+      if (!parsedMatches.length) {
+        if (statusEl) statusEl.textContent = "A mentett sorok nem voltak felismerhetők (Sportág | Hazai - Vendég | szorzók).";
+        return;
+      }
+
+      const existingKeys = new Set(matches.map((m) => `${m.sport}|${m.name}`.toLowerCase()));
+      let addedCount = 0;
+
+      parsedMatches.forEach((item) => {
+        const key = `${item.sport}|${item.name}`.toLowerCase();
+        if (!existingKeys.has(key)) {
+          existingKeys.add(key);
+          matches.push(item);
+          addedCount += 1;
+        }
+      });
+
+      if (typeof renderMatchList === "function") renderMatchList();
+      if (typeof calculateCombinations === "function") calculateCombinations();
+
+      if (statusEl) {
+        statusEl.textContent = `Betöltve: ${addedCount} új meccs (összesen ${parsedMatches.length} sor a napi listában).`;
+      }
     });
 
     document.querySelectorAll("#mobileTabs button").forEach((btn) => {
