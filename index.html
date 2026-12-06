@@ -1614,7 +1614,47 @@ document.getElementById("togglePrivacyBoxBtn").addEventListener("click", () => {
     renderMatchList();
     loadSelectedMatchToForm();
     calculateCombinations();
-	document.querySelectorAll("#mobileTabs button").forEach((btn) => {
+
+    document.getElementById("toggleDailyEditorBtn")?.addEventListener("click", () => {
+      document.getElementById("dailyCatalogEditor")?.classList.toggle("hidden");
+    });
+
+    document.getElementById("saveDailyCatalogBtn")?.addEventListener("click", () => {
+      const raw = document.getElementById("dailyCatalogInput")?.value || "";
+      const statusEl = document.getElementById("dailyDbStatus");
+      const lines = raw
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (!lines.length) {
+        if (statusEl) statusEl.textContent = "Nem találtam érvényes sort a napi listában.";
+        return;
+      }
+
+      localStorage.setItem("statmuhely_daily_catalog_raw", raw);
+      if (statusEl) statusEl.textContent = `Napi lista elmentve (${lines.length} sor).`;
+    });
+
+    document.getElementById("loadRelevantDailyBtn")?.addEventListener("click", () => {
+      const statusEl = document.getElementById("dailyDbStatus");
+      const savedRaw = localStorage.getItem("statmuhely_daily_catalog_raw") || "";
+      const editorEl = document.getElementById("dailyCatalogEditor");
+      const inputEl = document.getElementById("dailyCatalogInput");
+
+      if (!savedRaw.trim()) {
+        editorEl?.classList.remove("hidden");
+        if (statusEl) statusEl.textContent = "Még nincs elmentett napi lista – megnyitottam a szerkesztőt.";
+        return;
+      }
+
+      if (inputEl && !inputEl.value.trim()) {
+        inputEl.value = savedRaw;
+      }
+      if (statusEl) statusEl.textContent = "Elmentett napi lista elérhető a szerkesztőben.";
+    });
+
+    document.querySelectorAll("#mobileTabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetId = btn.getAttribute("data-tab");
         document.querySelectorAll("#mobileTabs button").forEach((b) => b.classList.add("secondary"));
